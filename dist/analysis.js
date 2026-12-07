@@ -26,3 +26,31 @@ export function keepHypothesesDistinct(hypotheses) {
         return true;
     });
 }
+export function claimsDependingOn(claims, dependencyId) {
+    return claims.filter((c) => c.dependsOn?.includes(dependencyId) ?? false);
+}
+export function invalidateDependents(claims, invalidatedDependencyIds) {
+    const invalidated = new Set(invalidatedDependencyIds);
+    return claims.map((c) => {
+        const hit = c.dependsOn?.find((dependency) => invalidated.has(dependency));
+        if (hit === undefined) {
+            return c;
+        }
+        return {
+            ...c,
+            status: "invalidated",
+            invalidatedBy: hit,
+        };
+    });
+}
+export function invalidationReport(claims, invalidatedDependencyIds) {
+    const invalidated = new Set(invalidatedDependencyIds);
+    const report = [];
+    for (const c of claims) {
+        const hit = c.dependsOn?.find((dependency) => invalidated.has(dependency));
+        if (hit !== undefined) {
+            report.push({ claimId: c.id, invalidatedBy: hit, previousStatus: c.status });
+        }
+    }
+    return report;
+}
