@@ -1,0 +1,43 @@
+name: Pull request
+description: Ask maintainers to review changes
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for opening a pull request. Please fill in the template and confirm the checklist below.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What does this change do, and why?
+      placeholder: |
+        Related issue: #
+        What changed:
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: Commands you ran and their results.
+      placeholder: |
+        - [ ] npm run typecheck
+        - [ ] npm test
+        - [ ] npm run lint
+        - [ ] npm run build
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: Tests added or updated for behavior changes
+        - label: CHANGELOG.md updated under Unreleased (if user-visible)
+        - label: Docs updated (docs/API.md, docs/ARCHITECTURE.md, README.md as needed)
+        - label: No secrets, tokens, or local paths committed
+        - label: Uncertainty and human-review boundaries preserved (claims are never marked verified without support; output keeps requiresHumanReview)
