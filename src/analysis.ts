@@ -1,4 +1,5 @@
 import { Claim, ClaimStatus } from "./claims.js";
+import { ClaimId } from "./ids.js";
 import { Hypothesis } from "./hypotheses.js";
 
 export interface EvidenceGap {
@@ -37,4 +38,47 @@ export function keepHypothesesDistinct(hypotheses: Hypothesis[]): Hypothesis[] {
     seen.add(h.statement);
     return true;
   });
+}
+
+export interface DependencyInvalidation {
+  claimId: ClaimId;
+  invalidatedBy: string;
+  previousStatus: ClaimStatus;
+}
+
+export function claimsDependingOn(claims: Claim[], dependencyId: string): Claim[] {
+  return claims.filter((c) => c.dependsOn?.includes(dependencyId) ?? false);
+}
+
+export function invalidateDependents(
+  claims: Claim[],
+  invalidatedDependencyIds: readonly string[],
+): Claim[] {
+  const invalidated = new Set(invalidatedDependencyIds);
+  return claims.map((c) => {
+    const hit = c.dependsOn?.find((dependency) => invalidated.has(dependency));
+    if (hit === undefined) {
+      return c;
+    }
+    return {
+      ...c,
+      status: "invalidated" as ClaimStatus,
+      invalidatedBy: hit,
+    };
+  });
+}
+
+export function invalidationReport(
+  claims: Claim[],
+  invalidatedDependencyIds: readonly string[],
+): DependencyInvalidation[] {
+  const invalidated = new Set(invalidatedDependencyIds);
+  const report: DependencyInvalidation[] = [];
+  for (const c of claims) {
+    const hit = c.dependsOn?.find((dependency) => invalidated.has(dependency));
+    if (hit !== undefined) {
+      report.push({ claimId: c.id, invalidatedBy: hit, previousStatus: c.status });
+    }
+  }
+  return report;
 }
