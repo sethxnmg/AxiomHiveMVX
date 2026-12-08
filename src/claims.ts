@@ -20,7 +20,7 @@ export interface Claim {
   epistemicTag: EpistemicTag;
   support: SourceId[];
   counterevidence: SourceId[];
-  dependsOn: DependencyRef[];
+  dependsOn: string[];
   validity: ClaimValidity;
   supersededBy?: ClaimId;
 }
