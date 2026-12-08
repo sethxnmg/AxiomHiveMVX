@@ -9,6 +9,9 @@ export const Ids = {
     hypothesis: () => nextId("hyp"),
     finding: () => nextId("fnd"),
     check: () => nextId("chk"),
+    task: () => nextId("tsk"),
     taskContract: () => nextId("tsk"),
     approval: () => nextId("apr"),
+    blueprint: () => nextId("blp"),
+    auditEvent: () => nextId("aud"),
 };
